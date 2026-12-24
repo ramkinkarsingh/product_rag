@@ -30,6 +30,8 @@ def dedupe(chunks: list[dict]) -> list[dict]:
 
 def rerank(question: str, chunks: list[dict], top_k: int = config.RERANK_TOP_K) -> list[dict]:
     chunks = dedupe(chunks)
+    if not chunks:
+        return []
     if not config.USE_RERANKER:
         return sorted(chunks, key=lambda chunk: chunk["score"], reverse=True)[:top_k]
 

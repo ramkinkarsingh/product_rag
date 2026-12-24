@@ -18,10 +18,19 @@ def split(text: str, size: int, overlap: int) -> list[str]:
     return [chunk.strip() for chunk in chunks if len(chunk.strip()) > 80]
 
 
-def get_collection():
+def get_collection(reset: bool = False):
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key or api_key.startswith("your_"):
+        raise RuntimeError("OPENAI_API_KEY is not set. Copy .env.example to .env and add your key.")
     client = chromadb.PersistentClient(path=str(config.CHROMA_DIR))
+    if reset:
+        # Drop old chunks so a re-ingest with new chunk settings leaves no stale entries.
+        try:
+            client.delete_collection(config.COLLECTION)
+        except Exception:
+            pass
     embed = OpenAIEmbeddingFunction(
-        api_key=os.getenv("OPENAI_API_KEY"),
+        api_key=api_key,
         model_name=config.EMBED_MODEL,
     )
     return client.get_or_create_collection(
@@ -32,7 +41,7 @@ def get_collection():
 
 
 def main() -> None:
-    collection = get_collection()
+    collection = get_collection(reset=True)
     ids, docs, metadatas = [], [], []
     for filename, metadata in config.DOCUMENTS.items():
         pdf = fitz.open(config.DATA_DIR / filename)
