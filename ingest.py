@@ -3,7 +3,7 @@
 import os
 
 import chromadb
-import fitz
+import pymupdf
 from chromadb.utils.embedding_functions import OpenAIEmbeddingFunction
 
 import config
@@ -44,7 +44,7 @@ def main() -> None:
     collection = get_collection(reset=True)
     ids, docs, metadatas = [], [], []
     for filename, metadata in config.DOCUMENTS.items():
-        pdf = fitz.open(config.DATA_DIR / filename)
+        pdf = pymupdf.open(config.DATA_DIR / filename)
         for page_no, page in enumerate(pdf, start=1):
             for index, chunk in enumerate(split(page.get_text(), config.CHUNK_SIZE, config.CHUNK_OVERLAP)):
                 ids.append(f"{metadata['doc_type']}-p{page_no}-c{index}")

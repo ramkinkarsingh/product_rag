@@ -153,7 +153,7 @@ def generate(state: RAGState) -> dict:
 
 def output_guardrail(state: RAGState) -> dict:
     answer, pii_hits = mask_pii(state["draft_answer"])
-    score, ungrounded = grounding_score(answer, state["context"])
+    score, ungrounded = grounding_score(answer, state["context"], state["question"])
     needs_review = (
         state.get("sensitive_intent", "none") != "none"
         or score < config.GROUNDING_THRESHOLD
