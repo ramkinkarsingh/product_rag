@@ -3,7 +3,6 @@
 import os
 
 import chromadb
-import pymupdf
 from chromadb.utils.embedding_functions import OpenAIEmbeddingFunction
 
 import config
@@ -41,6 +40,7 @@ def get_collection(reset: bool = False):
 
 
 def main() -> None:
+    import pymupdf
     collection = get_collection(reset=True)
     ids, docs, metadatas = [], [], []
     for filename, metadata in config.DOCUMENTS.items():
