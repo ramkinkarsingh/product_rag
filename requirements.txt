@@ -5,4 +5,5 @@ chromadb
 pymupdf
 sentence-transformers
 python-dotenv
-
+fastapi
+uvicorn[standard]

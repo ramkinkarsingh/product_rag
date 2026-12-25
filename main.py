@@ -1,76 +1,97 @@
-"""Ask a question through the graph and optionally act as the human reviewer.
+"""FlowDesk RAG API — Vercel serverless entrypoint.
 
-Usage:
-  python main.py "What does the Growth plan cost?"
-  python main.py --auto-approve "Can we give 70% off?"
+Run locally:  python main.py
+API usage:    POST /ask  {"question": "What does the Growth plan cost?"}
 """
 
-import argparse
 import uuid
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from pipeline import build_graph
 
+app = FastAPI(title="FlowDesk RAG API")
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("question")
-    parser.add_argument("--auto-approve", action="store_true")
-    parser.add_argument("--stream", action="store_true", help="Print node updates as they complete")
-    return parser.parse_args()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+_graph = None
 
 
-def main() -> None:
-    args = parse_args()
-    graph = build_graph()
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+def get_graph():
+    global _graph
+    if _graph is None:
+        _graph = build_graph()
+    return _graph
+
+
+class QuestionRequest(BaseModel):
+    question: str
+    auto_approve: bool = True
+
+
+class AnswerResponse(BaseModel):
+    answer: str
+    steps: list[str]
+    searches: list[str]
+    needs_review: bool = False
+    draft_answer: str = ""
+    guardrail_report: dict = {}
+
+
+@app.get("/")
+def health():
+    return {"status": "ok", "service": "FlowDesk RAG API"}
+
+
+@app.post("/ask", response_model=AnswerResponse)
+def ask(request: QuestionRequest):
+    if not request.question.strip():
+        raise HTTPException(status_code=400, detail="question must not be empty")
+
+    graph = get_graph()
+    thread_config = {"configurable": {"thread_id": str(uuid.uuid4())}}
     initial = {
-        "question": args.question,
+        "question": request.question,
         "attempts": 0,
         "candidates": [],
         "search_log": [],
         "steps": [],
     }
 
-    if args.stream:
-        for update in graph.stream(initial, config, stream_mode="updates"):
-            print(update)
-    else:
-        graph.invoke(initial, config)
+    graph.invoke(initial, thread_config)
+    state = graph.get_state(thread_config)
 
-    state = graph.get_state(config)
     if state.next and "human_review" in state.next:
         values = state.values
-        print("\n=== NEEDS HUMAN REVIEW ===")
-        print("Why:", values.get("guardrail_report"))
-        print("\nDraft:\n" + values.get("draft_answer", ""))
-        if args.auto_approve:
-            review = {"decision": "approve", "note": "batch"}
+        if request.auto_approve:
+            graph.update_state(thread_config, {"review": {"decision": "approve", "note": "auto-approved via API"}})
+            graph.invoke(None, thread_config)
+            state = graph.get_state(thread_config)
         else:
-            choice = input("\n[a]pprove / [e]dit / [r]eject? ").strip().lower()[:1]
-            if choice == "e":
-                decision = "edit"
-            elif choice == "r":
-                decision = "reject"
-            else:
-                decision = "approve"
-            note = input("Note for the log: ")
-            review = {"decision": decision, "note": note}
-            if decision == "edit":
-                review["edited"] = input("Corrected answer: ")
-        graph.update_state(config, {"review": review})
-        graph.invoke(None, config)
-        state = graph.get_state(config)
+            return AnswerResponse(
+                answer="",
+                steps=values.get("steps", []),
+                searches=values.get("search_log", []),
+                needs_review=True,
+                draft_answer=values.get("draft_answer", ""),
+                guardrail_report=values.get("guardrail_report", {}),
+            )
 
     values = state.values
-    print("\n=== STEPS ===")
-    for step in values.get("steps", []):
-        print("  ", step)
-    print("\n=== SEARCHES ===")
-    for search in values.get("search_log", []):
-        print("  ", search)
-    print("\n=== ANSWER ===\n" + values.get("final_answer", ""))
+    return AnswerResponse(
+        answer=values.get("final_answer", ""),
+        steps=values.get("steps", []),
+        searches=values.get("search_log", []),
+    )
 
 
 if __name__ == "__main__":
-    main()
-
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
