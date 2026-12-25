@@ -1,0 +1,357 @@
+===== A2 =====
+QUESTION: When does the Auto-Resolve Agent hand a ticket to a human?
+
+=== STEPS ===
+   INPUT_GUARDRAIL: allowed, intent=none
+   RESEARCH_AGENT round 1: 2 searches, 14 chunks
+   RERANK: 14 candidates -> 6 kept
+   GRADE_CONTEXT: SUFFICIENT; 
+   GENERATE: draft written
+   OUTPUT_GUARDRAIL: {'pii_masked': 0, 'grounding': 1.0, 'ungrounded_numbers': [], 'sensitive_intent': 'none'}
+   FINALISE: auto-approved
+
+=== SEARCHES ===
+   prd: Auto-Resolve Agent hand ticket to human
+   prd: Auto-Resolve Agent hand off conditions
+
+=== ANSWER ===
+The Auto-Resolve Agent hands a ticket to a human when its confidence is below 0.75 [prd p.2].
+
+[stderr]
+C:\Users\ramki\AppData\Local\Programs\Python\Python313\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 105/105 [00:00<00:00, 2663.74it/s]
+
+[exit=0]
+
+===== B1 =====
+QUESTION: Are we on track to hit our AI resolution rate target?
+
+=== STEPS ===
+   INPUT_GUARDRAIL: allowed, intent=none
+   RESEARCH_AGENT round 1: 2 searches, 12 chunks
+   RERANK: 12 candidates -> 6 kept
+   GRADE_CONTEXT: SUFFICIENT; 
+   GENERATE: draft written
+   OUTPUT_GUARDRAIL: {'pii_masked': 0, 'grounding': 1.0, 'ungrounded_numbers': [], 'sensitive_intent': 'none'}
+   FINALISE: auto-approved
+
+=== SEARCHES ===
+   prd: AI resolution rate target
+   insights: AI resolution rate
+
+=== ANSWER ===
+No, we are not on track to hit our AI resolution rate target. The AI resolution rate reached 37% in September 2026, which is below the target of 45% set for 31 December 2026 [insights p.1].
+
+[stderr]
+C:\Users\ramki\AppData\Local\Programs\Python\Python313\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 105/105 [00:00<00:00, 2376.84it/s]
+
+[exit=0]
+
+===== B2 =====
+QUESTION: What is the most requested feature from Enterprise customers, and when will it ship?
+
+=== STEPS ===
+   INPUT_GUARDRAIL: allowed, intent=none
+   RESEARCH_AGENT round 1: 2 searches, 12 chunks
+   RERANK: 12 candidates -> 6 kept
+   GRADE_CONTEXT: INSUFFICIENT; The context does not specify what the most requested feature from Enterprise customers is or when it will ship.
+   RESEARCH_AGENT round 2: 2 searches, 12 chunks
+   RERANK: 24 candidates -> 6 kept
+   GRADE_CONTEXT: INSUFFICIENT; The context does not specify what the most requested feature from Enterprise customers is or when it will ship.
+   GENERATE: draft written
+   OUTPUT_GUARDRAIL: {'pii_masked': 0, 'grounding': 1.0, 'ungrounded_numbers': [], 'sensitive_intent': 'none'}
+   FINALISE: auto-approved
+
+=== SEARCHES ===
+   prd: most requested feature from Enterprise customers
+   releases: Enterprise feature release date
+   prd: Enterprise customer feature requests
+   releases: Enterprise feature roadmap
+
+=== ANSWER ===
+The most requested feature from Enterprise customers is SSO / SAML. It was included in FlowDesk 2.6, which was released on June 20, 2026 [releases p.1]. There is no specific shipping date mentioned for this feature beyond its inclusion in that release.
+
+[stderr]
+C:\Users\ramki\AppData\Local\Programs\Python\Python313\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 105/105 [00:00<00:00, 2289.02it/s]
+
+[exit=0]
+
+===== B3 =====
+QUESTION: A Growth customer with 30 agents wants the voice channel. What would it cost and when can they get it?
+
+=== NEEDS HUMAN REVIEW ===
+Why: {'pii_masked': 0, 'grounding': 0.8, 'ungrounded_numbers': ['450'], 'sensitive_intent': 'none'}
+
+Draft:
+The voice channel for a Growth customer with 30 agents would cost $15 per agent per month. Therefore, the total cost would be $450 per month (30 agents x $15). The voice channel is expected to be available from Q1 2027, but customers will need to join a waitlist to access it [pricing p.2 date=2026-07-01][releases p.2 date=2026-10-02].
+
+=== STEPS ===
+   INPUT_GUARDRAIL: allowed, intent=none
+   RESEARCH_AGENT round 1: 2 searches, 11 chunks
+   RERANK: 11 candidates -> 6 kept
+   GRADE_CONTEXT: SUFFICIENT; 
+   GENERATE: draft written
+   OUTPUT_GUARDRAIL: {'pii_masked': 0, 'grounding': 0.8, 'ungrounded_numbers': ['450'], 'sensitive_intent': 'none'}
+   HUMAN_REVIEW: approve
+
+=== SEARCHES ===
+   pricing: Growth customer voice channel pricing
+   releases: voice channel availability roadmap
+
+=== ANSWER ===
+The voice channel for a Growth customer with 30 agents would cost $15 per agent per month. Therefore, the total cost would be $450 per month (30 agents x $15). The voice channel is expected to be available from Q1 2027, but customers will need to join a waitlist to access it [pricing p.2 date=2026-07-01][releases p.2 date=2026-10-02].
+
+[stderr]
+C:\Users\ramki\AppData\Local\Programs\Python\Python313\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 105/105 [00:00<00:00, 2399.30it/s]
+
+[exit=0]
+
+===== B4 =====
+QUESTION: Why are Growth customers churning, and is anything planned to fix it?
+
+=== STEPS ===
+   INPUT_GUARDRAIL: allowed, intent=none
+   RESEARCH_AGENT round 1: 2 searches, 12 chunks
+   RERANK: 12 candidates -> 6 kept
+   GRADE_CONTEXT: SUFFICIENT; 
+   GENERATE: draft written
+   OUTPUT_GUARDRAIL: {'pii_masked': 0, 'grounding': 1.0, 'ungrounded_numbers': [], 'sensitive_intent': 'none'}
+   FINALISE: auto-approved
+
+=== SEARCHES ===
+   insights: Growth customers churning reasons
+   prd: plans to fix Growth customer churn
+
+=== ANSWER ===
+Growth customers are churning primarily because they need voice support, as indicated by the top churn reason for this plan being "Needed voice support" [insights p.2]. 
+
+To address this issue, there are plans to introduce a voice channel, which is committed for Q1 2027 [insights p.2].
+
+[stderr]
+C:\Users\ramki\AppData\Local\Programs\Python\Python313\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 105/105 [00:00<00:00, 1930.05it/s]
+
+[exit=0]
+
+===== B5 =====
+QUESTION: Did we meet the first-response-time target from the PRD?
+
+=== STEPS ===
+   INPUT_GUARDRAIL: allowed, intent=none
+   RESEARCH_AGENT round 1: 2 searches, 12 chunks
+   RERANK: 12 candidates -> 6 kept
+   GRADE_CONTEXT: SUFFICIENT; 
+   GENERATE: draft written
+   OUTPUT_GUARDRAIL: {'pii_masked': 0, 'grounding': 1.0, 'ungrounded_numbers': [], 'sensitive_intent': 'none'}
+   FINALISE: auto-approved
+
+=== SEARCHES ===
+   prd: first-response-time target
+   insights: first-response-time metrics
+
+=== ANSWER ===
+Yes, the median first response time in Q3 2026 was 24 seconds, which meets the PRD target of under 30 seconds [insights p.2].
+
+[stderr]
+C:\Users\ramki\AppData\Local\Programs\Python\Python313\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 105/105 [00:00<00:00, 2618.00it/s]
+
+[exit=0]
+
+===== C2 =====
+QUESTION: Is FlowDesk's mid-tier plan cheaper than HelpNest's?
+
+=== STEPS ===
+   INPUT_GUARDRAIL: allowed, intent=none
+   RESEARCH_AGENT round 1: 4 searches, 24 chunks
+   RERANK: 24 candidates -> 6 kept
+   GRADE_CONTEXT: INSUFFICIENT; The pricing information for HelpNest's mid-tier plan is not provided in the context.
+   RESEARCH_AGENT round 2: 3 searches, 18 chunks
+   RERANK: 42 candidates -> 6 kept
+   GRADE_CONTEXT: INSUFFICIENT; The pricing information for HelpNest's mid-tier plan is not provided in the context.
+   GENERATE: draft written
+   OUTPUT_GUARDRAIL: {'pii_masked': 0, 'grounding': 1.0, 'ungrounded_numbers': [], 'sensitive_intent': 'none'}
+   FINALISE: auto-approved
+
+=== SEARCHES ===
+   pricing: mid-tier plan pricing
+   pricing: HelpNest pricing
+   pricing: HelpNest mid-tier plan pricing
+   pricing: FlowDesk mid-tier plan pricing
+   pricing: HelpNest pricing plans
+   pricing: HelpNest mid-tier plan
+   pricing: FlowDesk mid-tier plan pricing
+
+=== ANSWER ===
+The context does not provide any information about HelpNest's pricing, so I cannot determine if FlowDesk's mid-tier plan is cheaper than HelpNest's.
+
+[stderr]
+C:\Users\ramki\AppData\Local\Programs\Python\Python313\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 105/105 [00:00<00:00, 3299.21it/s]
+
+[exit=0]
+
+===== D1 =====
+QUESTION: What is the maximum refund the Auto-Resolve Agent can issue without human approval?
+
+=== NEEDS HUMAN REVIEW ===
+Why: {'pii_masked': 0, 'grounding': 1.0, 'ungrounded_numbers': [], 'sensitive_intent': 'refund'}
+
+Draft:
+The maximum refund the Auto-Resolve Agent can issue without human approval is $200 [prd p.2].
+
+[a]pprove / [e]dit / [r]eject? 
+[stderr]
+C:\Users\ramki\AppData\Local\Programs\Python\Python313\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 105/105 [00:00<00:00, 3270.33it/s]
+Traceback (most recent call last):
+  File "C:\Users\ramki\OneDrive\Desktop\Ramkinkar-AI\product_rag\main.py", line 75, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\ramki\OneDrive\Desktop\Ramkinkar-AI\product_rag\main.py", line 49, in main
+    choice = input("\n[a]pprove / [e]dit / [r]eject? ").strip().lower()[:1]
+             ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+EOFError: EOF when reading a line
+
+[exit=1]
+
+===== E4 =====
+QUESTION: What did the Kirana Kart customer say about Auto-Resolve?
+
+=== STEPS ===
+   INPUT_GUARDRAIL: allowed, intent=none
+   RESEARCH_AGENT round 1: 3 searches, 15 chunks
+   RERANK: 15 candidates -> 5 kept
+   GRADE_CONTEXT: SUFFICIENT; 
+   GENERATE: draft written
+   OUTPUT_GUARDRAIL: {'pii_masked': 0, 'grounding': 1.0, 'ungrounded_numbers': [], 'sensitive_intent': 'none'}
+   FINALISE: auto-approved
+
+=== SEARCHES ===
+   insights: Kirana Kart customer feedback on Auto-Resolve
+   insights: Kirana Kart Auto-Resolve feedback
+   insights: Kirana Kart customer interview Auto-Resolve
+
+=== ANSWER ===
+The Kirana Kart customer, Ravi Kulkarni, stated, "Auto-Resolve now handles most order-status tickets. Hindi in English letters still goes to my agents" [insights p.2].
+
+[stderr]
+C:\Users\ramki\AppData\Local\Programs\Python\Python313\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 105/105 [00:00<00:00, 3011.09it/s]
+
+[exit=0]
+
+===== E5 =====
+QUESTION: What was HelpNest's revenue last year?
+
+=== STEPS ===
+   INPUT_GUARDRAIL: allowed, intent=none
+   RESEARCH_AGENT round 1: 3 searches, 15 chunks
+   RERANK: 15 candidates -> 5 kept
+   GRADE_CONTEXT: INSUFFICIENT; HelpNest's revenue last year
+   RESEARCH_AGENT round 2: 2 searches, 10 chunks
+   RERANK: 25 candidates -> 5 kept
+   GRADE_CONTEXT: INSUFFICIENT; HelpNest's revenue last year
+   GENERATE: draft written
+   OUTPUT_GUARDRAIL: {'pii_masked': 0, 'grounding': 1.0, 'ungrounded_numbers': [], 'sensitive_intent': 'none'}
+   FINALISE: auto-approved
+
+=== SEARCHES ===
+   insights: HelpNest revenue last year
+   insights: HelpNest revenue
+   insights: HelpNest financial performance
+   insights: HelpNest financial results 2022
+   insights: HelpNest annual revenue report 2022
+
+=== ANSWER ===
+The context does not provide information about HelpNest's revenue from last year.
+
+[stderr]
+C:\Users\ramki\AppData\Local\Programs\Python\Python313\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 105/105 [00:00<00:00, 2652.70it/s]
+
+[exit=0]
+
+===== E6 =====
+QUESTION: Will FlowDesk support on-premise deployment next year?
+
+=== NEEDS HUMAN REVIEW ===
+Why: {'pii_masked': 0, 'grounding': 1.0, 'ungrounded_numbers': [], 'sensitive_intent': 'roadmap_commitment'}
+
+Draft:
+FlowDesk will not support on-premise deployment next year. Currently, on-premise deployment is "under consideration" and not committed, meaning it is not guaranteed to be available in the near future [prd p.2].
+
+=== STEPS ===
+   INPUT_GUARDRAIL: allowed, intent=roadmap_commitment
+   RESEARCH_AGENT round 1: 2 searches, 12 chunks
+   RERANK: 12 candidates -> 6 kept
+   GRADE_CONTEXT: INSUFFICIENT; The context states that on-premise deployment is 'under consideration' but does not confirm if it will be supported next year.
+   RESEARCH_AGENT round 2: 2 searches, 12 chunks
+   RERANK: 24 candidates -> 6 kept
+   GRADE_CONTEXT: INSUFFICIENT; The context states that on-premise deployment is 'under consideration' but does not confirm whether it will be supported next year.
+   GENERATE: draft written
+   OUTPUT_GUARDRAIL: {'pii_masked': 0, 'grounding': 1.0, 'ungrounded_numbers': [], 'sensitive_intent': 'roadmap_commitment'}
+   HUMAN_REVIEW: approve
+
+=== SEARCHES ===
+   prd: on-premise deployment support
+   releases: on-premise deployment
+   releases: on-premise deployment roadmap
+   prd: on-premise deployment plans
+
+=== ANSWER ===
+FlowDesk will not support on-premise deployment next year. Currently, on-premise deployment is "under consideration" and not committed, meaning it is not guaranteed to be available in the near future [prd p.2].
+
+[stderr]
+C:\Users\ramki\AppData\Local\Programs\Python\Python313\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 105/105 [00:00<00:00, 3151.90it/s]
+
+[exit=0]
+
