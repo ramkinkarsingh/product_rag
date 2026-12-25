@@ -1,6 +1,7 @@
 """PDF -> chunks -> Chroma. Run once (or after changing the source PDFs)."""
 
 import os
+import shutil
 
 import chromadb
 from chromadb.utils.embedding_functions import OpenAIEmbeddingFunction
@@ -21,7 +22,13 @@ def get_collection(reset: bool = False):
     api_key = os.getenv("OPENAI_API_KEY")
     if not api_key or api_key.startswith("your_"):
         raise RuntimeError("OPENAI_API_KEY is not set. Copy .env.example to .env and add your key.")
-    client = chromadb.PersistentClient(path=str(config.CHROMA_DIR))
+    # Vercel's /var/task is read-only; copy the pre-built index to writable /tmp once.
+    chroma_src = str(config.CHROMA_DIR)
+    tmp_path = "/tmp/chroma_db"
+    if os.path.exists(chroma_src) and not os.path.exists(tmp_path):
+        shutil.copytree(chroma_src, tmp_path)
+    db_path = tmp_path if os.path.exists(tmp_path) else chroma_src
+    client = chromadb.PersistentClient(path=db_path)
     if reset:
         # Drop old chunks so a re-ingest with new chunk settings leaves no stale entries.
         try:
