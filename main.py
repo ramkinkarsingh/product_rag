@@ -7,6 +7,7 @@ API usage:    POST /ask  {"question": "What does the Growth plan cost?"}
 import uuid
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -55,41 +56,47 @@ def ask(request: QuestionRequest):
     if not request.question.strip():
         raise HTTPException(status_code=400, detail="question must not be empty")
 
-    graph = get_graph()
-    thread_config = {"configurable": {"thread_id": str(uuid.uuid4())}}
-    initial = {
-        "question": request.question,
-        "attempts": 0,
-        "candidates": [],
-        "search_log": [],
-        "steps": [],
-    }
+    try:
+        graph = get_graph()
+        thread_config = {"configurable": {"thread_id": str(uuid.uuid4())}}
+        initial = {
+            "question": request.question,
+            "attempts": 0,
+            "candidates": [],
+            "search_log": [],
+            "steps": [],
+        }
 
-    graph.invoke(initial, thread_config)
-    state = graph.get_state(thread_config)
+        graph.invoke(initial, thread_config)
+        state = graph.get_state(thread_config)
 
-    if state.next and "human_review" in state.next:
+        if state.next and "human_review" in state.next:
+            values = state.values
+            if request.auto_approve:
+                graph.update_state(thread_config, {"review": {"decision": "approve", "note": "auto-approved via API"}})
+                graph.invoke(None, thread_config)
+                state = graph.get_state(thread_config)
+            else:
+                return AnswerResponse(
+                    answer="",
+                    steps=values.get("steps", []),
+                    searches=values.get("search_log", []),
+                    needs_review=True,
+                    draft_answer=values.get("draft_answer", ""),
+                    guardrail_report=values.get("guardrail_report", {}),
+                )
+
         values = state.values
-        if request.auto_approve:
-            graph.update_state(thread_config, {"review": {"decision": "approve", "note": "auto-approved via API"}})
-            graph.invoke(None, thread_config)
-            state = graph.get_state(thread_config)
-        else:
-            return AnswerResponse(
-                answer="",
-                steps=values.get("steps", []),
-                searches=values.get("search_log", []),
-                needs_review=True,
-                draft_answer=values.get("draft_answer", ""),
-                guardrail_report=values.get("guardrail_report", {}),
-            )
-
-    values = state.values
-    return AnswerResponse(
-        answer=values.get("final_answer", ""),
-        steps=values.get("steps", []),
-        searches=values.get("search_log", []),
-    )
+        return AnswerResponse(
+            answer=values.get("final_answer", ""),
+            steps=values.get("steps", []),
+            searches=values.get("search_log", []),
+        )
+    except Exception as e:
+        msg = str(e)
+        if "401" in msg or "AuthenticationError" in msg or "Incorrect API key" in msg:
+            raise HTTPException(status_code=503, detail="OpenAI API key is invalid or not set. Update OPENAI_API_KEY in Vercel environment variables.")
+        raise HTTPException(status_code=500, detail=msg)
 
 
 if __name__ == "__main__":
